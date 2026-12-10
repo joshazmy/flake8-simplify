@@ -7,6 +7,13 @@ TRUE_POSITIVES = {
             "1:0 SIM211 Use 'not True' instead of 'False if True else True'",
         },
     ),
+    "or-condition-needs-parentheses": (
+        "False if a or b else True",
+        {
+            "1:0 SIM211 Use 'not (a or b)' instead of "
+            "'False if a or b else True'",
+        },
+    ),
 }
 
 FALSE_POSITIVES = {

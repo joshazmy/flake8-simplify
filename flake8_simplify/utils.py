@@ -64,9 +64,14 @@ def get_returned_bool(body: list[ast.stmt]) -> bool | None:
 
 
 def negate_source(expr: ast.expr) -> str:
-    """Get the source code of ``not expr``, with parentheses if needed."""
+    """Get the source code of the negated expr, dropping a double "not"."""
     if isinstance(expr, ast.UnaryOp) and isinstance(expr.op, ast.Not):
         return to_source(expr.operand)
+    return not_source(expr)
+
+
+def not_source(expr: ast.expr) -> str:
+    """Get the source code of ``not expr``, with parentheses if needed."""
     # These bind weaker than "not"
     if isinstance(expr, (ast.BoolOp, ast.IfExp, ast.Lambda, ast.NamedExpr)):
         return f"not ({to_source(expr)})"

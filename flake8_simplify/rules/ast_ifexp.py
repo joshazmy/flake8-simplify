@@ -2,7 +2,7 @@ import ast
 from collections.abc import Iterator
 
 from flake8_simplify.registry import Violation, rule
-from flake8_simplify.utils import is_same_expression, to_source
+from flake8_simplify.utils import is_same_expression, not_source, to_source
 
 
 @rule("SIM210", ast.IfExp)
@@ -23,7 +23,7 @@ def get_sim210(node: ast.IfExp) -> Iterator[Violation]:
 @rule("SIM211", ast.IfExp)
 def get_sim211(node: ast.IfExp) -> Iterator[Violation]:
     """Get a list of all calls of the type "False if a else True"."""
-    SIM211 = "Use 'not {cond}' instead of 'False if {cond} else True'"
+    SIM211 = "Use '{not_cond}' instead of 'False if {cond} else True'"
     if (
         not isinstance(node.body, ast.Constant)
         or node.body.value is not False
@@ -32,7 +32,8 @@ def get_sim211(node: ast.IfExp) -> Iterator[Violation]:
     ):
         return
     cond = to_source(node.test)
-    yield Violation(node, SIM211.format(cond=cond))
+    not_cond = not_source(node.test)
+    yield Violation(node, SIM211.format(cond=cond, not_cond=not_cond))
 
 
 @rule("SIM212", ast.IfExp)
