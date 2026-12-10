@@ -1,6 +1,7 @@
 import ast
 import itertools
 from collections import defaultdict
+from collections.abc import Sequence
 
 
 def add_meta(root: ast.AST) -> None:
@@ -226,9 +227,23 @@ def _get_duplicated_isinstance_call_by_node(node: ast.BoolOp) -> list[str]:
     return [arg0_name for arg0_name, count in counter.items() if count > 1]
 
 
-def body_contains_continue(stmts: list[ast.stmt]) -> bool:
-    return any(
-        isinstance(stmt, ast.Continue)
-        or (isinstance(stmt, ast.If) and body_contains_continue(stmt.body))
-        for stmt in stmts
-    )
+def body_contains_continue(stmts: Sequence[ast.AST]) -> bool:
+    """Check if the statements can ``continue`` the loop they are in."""
+    for stmt in stmts:
+        if isinstance(stmt, ast.Continue):
+            return True
+        if not isinstance(
+            stmt, (ast.stmt, ast.excepthandler, ast.match_case)
+        ) or isinstance(
+            stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+        ):
+            continue
+        for field, value in ast.iter_fields(stmt):
+            # A continue in the body of a nested loop belongs to that loop
+            if field == "body" and isinstance(
+                stmt, (ast.For, ast.AsyncFor, ast.While)
+            ):
+                continue
+            if isinstance(value, list) and body_contains_continue(value):
+                return True
+    return False

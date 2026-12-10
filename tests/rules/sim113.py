@@ -13,6 +13,19 @@ TRUE_POSITIVES = {
             "1:0 SIM113 Use enumerate for 'idx'",
         },
     ),
+    "continue-in-inner-loop": (
+        snippet("""
+            idx = 0
+            for el in iterable:
+                for part in el:
+                    if not part:
+                        continue
+                idx += 1
+        """),
+        {
+            "1:0 SIM113 Use enumerate for 'idx'",
+        },
+    ),
 }
 
 FALSE_POSITIVES = {
@@ -36,6 +49,32 @@ FALSE_POSITIVES = {
             if el % 2 == 1:
                 continue
             even_numbers += 1
+    """),
+    "continue-in-else": snippet("""
+        even_numbers = 0
+        for el in range(100):
+            if el % 2 == 0:
+                pass
+            else:
+                continue
+            even_numbers += 1
+    """),
+    "continue-in-except": snippet("""
+        parsed = 0
+        for line in lines:
+            try:
+                parse(line)
+            except ValueError:
+                continue
+            parsed += 1
+    """),
+    "continue-in-with": snippet("""
+        handled = 0
+        for item in items:
+            with lock:
+                if item.done:
+                    continue
+            handled += 1
     """),
     "double-loop": snippet("""
         count = 0
